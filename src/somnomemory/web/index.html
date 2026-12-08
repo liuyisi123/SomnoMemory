@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore typed temporal queries, exact index access, and target-scoped citations in SomnoMemory.">
+  <title>SomnoMemory · Query explorer</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="wordmark" href="./" aria-label="SomnoMemory home"><span class="mark" aria-hidden="true">s<span>m</span></span>SomnoMemory</a>
+      <div class="side-section">WORKSPACE</div>
+      <a class="nav active" href="#explorer"><span aria-hidden="true">⌘</span> Query explorer <span class="nav-dot"></span></a>
+      <a class="nav" href="#architecture"><span aria-hidden="true">▧</span> Execution model</a>
+      <a class="nav" href="#quickstart"><span aria-hidden="true">↗</span> Quickstart</a>
+      <div class="side-bottom">
+        <div class="status-label"><span class="status-dot"></span><span id="runtime">Connecting</span></div>
+        <p>Typed query execution over persistent time-series scores.</p>
+        <span class="side-version">RESEARCH CODE · v0.1</span>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar"><span>Research workspace <span class="slash">/</span> Query explorer</span><a href="#quickstart">Get started <span aria-hidden="true">↗</span></a></header>
+      <main id="explorer">
+        <div class="intro">
+          <div><div class="eyebrow">SOMNOMEMORY / INTERACTIVE EXPLORER</div><h1>Every query has a scope.</h1><p>Refine the window, state, and required measurements.<br>Follow the candidates from stored scores to a target-scoped packet.</p></div>
+          <div class="intro-side"><span class="sample-dot"></span>Runtime-generated example<br><span>480 epochs · 30 seconds per epoch</span></div>
+        </div>
+
+        <section class="query-panel" aria-labelledby="query-heading">
+          <div class="panel-heading"><h2 id="query-heading">Build a typed query</h2><code>q = (e, I, S, M, K)</code></div>
+          <form id="query-form">
+            <div class="controls">
+              <label>Target event<select id="event"><option value="apnea">Apnea</option><option value="hypopnea">Hypopnea</option><option value="arousal">Arousal</option></select></label>
+              <label>State scope<select id="stage"><option value="">All states</option><option>N2</option><option>N3</option><option>REM</option><option>N1</option><option>W</option></select></label>
+              <label>Execution path<select id="executor"><option value="postings">Guarded postings</option><option value="scan">Direct scan</option><option value="reuse">Overlap reuse</option></select></label>
+              <div class="modality-field"><span class="control-label">Required measurements</span><div class="checkboxes"><label><input type="checkbox" name="modality" value="respiration" checked> Respiration</label><label><input type="checkbox" name="modality" value="spo2" checked> SpO₂</label></div></div>
+              <button class="run-button" type="submit">Execute query <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="window-controls">
+              <div class="window-label">Epoch window <span id="window-value">0 — 480</span></div>
+              <label class="range-label">Start<input id="start" type="range" min="0" max="479" value="0"></label>
+              <label class="range-label">End<input id="end" type="range" min="1" max="480" value="480"></label>
+              <button id="narrow" class="text-button" type="button">Try an N2 follow-up <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+        </section>
+
+        <section class="record-panel" aria-labelledby="record-heading">
+          <div class="panel-heading"><div><h2 id="record-heading">Persistent recording</h2><span class="panel-subtitle">Local event scores and aligned observation coverage</span></div><div class="chart-legend"><span><i class="legend-line"></i>Event score</span><span><i class="legend-gap"></i>Measurement gap</span><span><i class="legend-dot"></i>Returned epoch</span></div></div>
+          <div class="canvas-wrap"><canvas id="timeline" aria-label="Event score timeline with query bounds, observation gaps, and returned candidate epochs"></canvas></div>
+          <div class="record-foot"><span id="record-state">All states · full recording</span><span>Example inputs generated in memory</span></div>
+        </section>
+
+        <div class="results-grid" aria-live="polite">
+          <section class="candidates-panel" aria-labelledby="candidates-heading">
+            <div class="panel-heading"><h2 id="candidates-heading">Ranked candidates <span id="candidate-count" class="count">0</span></h2><span class="budget-label">K = 5</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Evidence ID</th><th>State</th><th>Score</th><th>Epoch</th></tr></thead><tbody id="candidates"></tbody></table></div>
+            <div class="candidate-footer"><span class="check-icon" aria-hidden="true">✓</span><span id="agreement">Execute a query to compare against scanning.</span></div>
+          </section>
+          <section class="packet-panel" aria-labelledby="packet-heading">
+            <div class="panel-heading"><h2 id="packet-heading">Target packet</h2><button id="copy-packet" class="copy-button" type="button">Copy JSON</button></div>
+            <div class="packet-status"><span id="packet-state">READY</span><span>3-ID citation budget</span></div>
+            <pre id="packet"><code>{}</code></pre>
+          </section>
+        </div>
+        <div id="query-status" class="query-status" role="status"></div>
+
+        <section id="architecture" class="architecture">
+          <div class="section-heading"><div class="eyebrow">EXECUTION MODEL</div><h2>Stored once. Queried across turns.</h2><p>Score computation, predicate execution, and generation have explicit interfaces.</p></div>
+          <div class="architecture-flow">
+            <div><span class="flow-label">MATERIALIZE</span><h3>Scores & metadata</h3><p>Event scores, state trajectories, and observation masks share an epoch axis.</p></div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div><span class="flow-label">EXECUTE</span><h3>Exact candidate access</h3><p>Disjoint postings and complete candidate pools serve the current query scope.</p></div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div><span class="flow-label">HAND OFF</span><h3>Target-scoped context</h3><p>A bounded packet supplies candidate IDs and fields for citation validation.</p></div>
+          </div>
+        </section>
+
+        <section id="quickstart" class="quickstart">
+          <div><div class="eyebrow">RUN LOCALLY</div><h2>Start with the core.</h2><p>Install the package and open the explorer.<br>Connect your own materialized arrays through the Python API.</p><a href="#explorer">Back to explorer ↑</a></div>
+          <div class="terminal"><div><span></span><span></span><span></span><small>Terminal</small></div><pre>python -m pip install -e .
+python examples/quickstart.py
+python -m somnomemory
+
+<span># Open http://127.0.0.1:8765</span></pre></div>
+        </section>
+        <footer><span>SomnoMemory</span><span>Typed queries · Exact reuse · Scoped citations</span></footer>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
