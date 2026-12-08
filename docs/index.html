@@ -3,95 +3,451 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore typed temporal queries, exact index access, and target-scoped citations in SomnoMemory.">
-  <title>SomnoMemory · Query explorer</title>
-  <link rel="stylesheet" href="./style.css">
+  <meta name="description" content="Typed query execution and exact index reuse for iterative agents over long recordings.">
+  <title>SomnoMemory - Typed Query Execution for Agents</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #e2e8f0;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 60px 40px;
+    }
+
+    /* Hero Section */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      margin-bottom: 80px;
+    }
+
+    .hero-content h1 {
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #60a5fa 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-content p {
+      font-size: 18px;
+      color: #cbd5e1;
+      margin-bottom: 30px;
+      line-height: 1.8;
+    }
+
+    /* Badges */
+    .badges {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(100, 116, 139, 0.5);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .badge:hover {
+      background: rgba(51, 65, 85, 0.8);
+      border-color: rgba(100, 116, 139, 0.8);
+      transform: translateY(-2px);
+    }
+
+    .badge-icon {
+      font-size: 14px;
+      opacity: 0.7;
+    }
+
+    /* CTA Buttons */
+    .cta-buttons {
+      display: flex;
+      gap: 16px;
+      margin-top: 40px;
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+      color: white;
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 40px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(100, 116, 139, 0.2);
+      color: #cbd5e1;
+      border: 1px solid rgba(100, 116, 139, 0.5);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(100, 116, 139, 0.3);
+      border-color: rgba(100, 116, 139, 0.8);
+    }
+
+    /* Hero Visual */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 400px;
+    }
+
+    .visualization {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Animated gradient background */
+    .gradient-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(96, 165, 250, 0.2) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 50%, rgba(129, 140, 248, 0.2) 0%, transparent 50%);
+      animation: pulse 8s ease-in-out infinite;
+      border-radius: 20px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* Architecture flow */
+    .arch-box {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stage-icon {
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(96, 165, 250, 0.1);
+      border: 2px solid rgba(96, 165, 250, 0.3);
+      border-radius: 12px;
+      font-size: 32px;
+    }
+
+    .stage-label {
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      color: #cbd5e1;
+    }
+
+    .arrow {
+      font-size: 24px;
+      color: rgba(96, 165, 250, 0.4);
+    }
+
+    /* Features Section */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      margin: 80px 0;
+    }
+
+    .feature-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.4) 100%);
+      border: 1px solid rgba(100, 116, 139, 0.3);
+      border-radius: 12px;
+      padding: 32px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(96, 165, 250, 0.5);
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.6) 100%);
+      transform: translateY(-8px);
+    }
+
+    .feature-icon {
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+
+    .feature-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #f1f5f9;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.7;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin: 60px 0;
+      padding: 40px;
+      background: rgba(30, 41, 59, 0.3);
+      border-radius: 12px;
+      border: 1px solid rgba(100, 116, 139, 0.2);
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 32px;
+      font-weight: 700;
+      color: #60a5fa;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    /* Code Section */
+    .code-section {
+      margin: 80px 0;
+      padding: 40px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 12px;
+      border: 1px solid rgba(100, 116, 139, 0.3);
+    }
+
+    .code-section h2 {
+      font-size: 28px;
+      margin-bottom: 24px;
+      color: #f1f5f9;
+    }
+
+    pre {
+      background: rgba(0, 0, 0, 0.5);
+      padding: 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    code {
+      font-family: 'Courier New', monospace;
+      color: #60a5fa;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 80px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(100, 116, 139, 0.2);
+      text-align: center;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .hero-content h1 {
+        font-size: 36px;
+      }
+
+      .features {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .cta-buttons {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
   <script defer src="./app.js"></script>
 </head>
 <body>
-  <div class="shell">
-    <aside class="sidebar">
-      <a class="wordmark" href="./" aria-label="SomnoMemory home"><span class="mark" aria-hidden="true">s<span>m</span></span>SomnoMemory</a>
-      <div class="side-section">WORKSPACE</div>
-      <a class="nav active" href="#explorer"><span aria-hidden="true">⌘</span> Query explorer <span class="nav-dot"></span></a>
-      <a class="nav" href="#architecture"><span aria-hidden="true">▧</span> Execution model</a>
-      <a class="nav" href="#quickstart"><span aria-hidden="true">↗</span> Quickstart</a>
-      <div class="side-bottom">
-        <div class="status-label"><span class="status-dot"></span><span id="runtime">Connecting</span></div>
-        <p>Typed query execution over persistent time-series scores.</p>
-        <span class="side-version">RESEARCH CODE · v0.1</span>
+  <div class="container">
+    <!-- Hero Section -->
+    <div class="hero">
+      <div class="hero-content">
+        <h1>Typed Query Execution for Iterative Agents</h1>
+        <p>SomnoMemory separates event scoring from query predicates, enabling agents to refine queries while reusing stored scores, disjoint postings, and complete candidate pools.</p>
+
+        <div class="badges">
+          <span class="badge">
+            <span class="badge-icon">🐍</span>
+            Python 3.10+
+          </span>
+          <span class="badge">
+            <span class="badge-icon">🔥</span>
+            PyTorch 2.0+
+          </span>
+          <span class="badge">
+            <span class="badge-icon">⚡</span>
+            Numba (Optional)
+          </span>
+          <span class="badge">
+            <span class="badge-icon">📜</span>
+            MIT License
+          </span>
+        </div>
+
+        <div class="cta-buttons">
+          <a href="#quickstart" class="btn btn-primary">Get Started →</a>
+          <a href="https://github.com/liuyisi123/SomnoMemory" class="btn btn-secondary">View on GitHub</a>
+        </div>
       </div>
-    </aside>
 
-    <div class="main">
-      <header class="topbar"><span>Research workspace <span class="slash">/</span> Query explorer</span><a href="#quickstart">Get started <span aria-hidden="true">↗</span></a></header>
-      <main id="explorer">
-        <div class="intro">
-          <div><div class="eyebrow">SOMNOMEMORY / INTERACTIVE EXPLORER</div><h1>Every query has a scope.</h1><p>Refine the window, state, and required measurements.<br>Follow the candidates from stored scores to a target-scoped packet.</p></div>
-          <div class="intro-side"><span class="sample-dot"></span>Runtime-generated example<br><span>480 epochs · 30 seconds per epoch</span></div>
-        </div>
-
-        <section class="query-panel" aria-labelledby="query-heading">
-          <div class="panel-heading"><h2 id="query-heading">Build a typed query</h2><code>q = (e, I, S, M, K)</code></div>
-          <form id="query-form">
-            <div class="controls">
-              <label>Target event<select id="event"><option value="apnea">Apnea</option><option value="hypopnea">Hypopnea</option><option value="arousal">Arousal</option></select></label>
-              <label>State scope<select id="stage"><option value="">All states</option><option>N2</option><option>N3</option><option>REM</option><option>N1</option><option>W</option></select></label>
-              <label>Execution path<select id="executor"><option value="postings">Guarded postings</option><option value="scan">Direct scan</option><option value="reuse">Overlap reuse</option></select></label>
-              <div class="modality-field"><span class="control-label">Required measurements</span><div class="checkboxes"><label><input type="checkbox" name="modality" value="respiration" checked> Respiration</label><label><input type="checkbox" name="modality" value="spo2" checked> SpO₂</label></div></div>
-              <button class="run-button" type="submit">Execute query <span aria-hidden="true">↗</span></button>
-            </div>
-            <div class="window-controls">
-              <div class="window-label">Epoch window <span id="window-value">0 — 480</span></div>
-              <label class="range-label">Start<input id="start" type="range" min="0" max="479" value="0"></label>
-              <label class="range-label">End<input id="end" type="range" min="1" max="480" value="480"></label>
-              <button id="narrow" class="text-button" type="button">Try an N2 follow-up <span aria-hidden="true">→</span></button>
-            </div>
-          </form>
-        </section>
-
-        <section class="record-panel" aria-labelledby="record-heading">
-          <div class="panel-heading"><div><h2 id="record-heading">Persistent recording</h2><span class="panel-subtitle">Local event scores and aligned observation coverage</span></div><div class="chart-legend"><span><i class="legend-line"></i>Event score</span><span><i class="legend-gap"></i>Measurement gap</span><span><i class="legend-dot"></i>Returned epoch</span></div></div>
-          <div class="canvas-wrap"><canvas id="timeline" aria-label="Event score timeline with query bounds, observation gaps, and returned candidate epochs"></canvas></div>
-          <div class="record-foot"><span id="record-state">All states · full recording</span><span>Example inputs generated in memory</span></div>
-        </section>
-
-        <div class="results-grid" aria-live="polite">
-          <section class="candidates-panel" aria-labelledby="candidates-heading">
-            <div class="panel-heading"><h2 id="candidates-heading">Ranked candidates <span id="candidate-count" class="count">0</span></h2><span class="budget-label">K = 5</span></div>
-            <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Evidence ID</th><th>State</th><th>Score</th><th>Epoch</th></tr></thead><tbody id="candidates"></tbody></table></div>
-            <div class="candidate-footer"><span class="check-icon" aria-hidden="true">✓</span><span id="agreement">Execute a query to compare against scanning.</span></div>
-          </section>
-          <section class="packet-panel" aria-labelledby="packet-heading">
-            <div class="panel-heading"><h2 id="packet-heading">Target packet</h2><button id="copy-packet" class="copy-button" type="button">Copy JSON</button></div>
-            <div class="packet-status"><span id="packet-state">READY</span><span>3-ID citation budget</span></div>
-            <pre id="packet"><code>{}</code></pre>
-          </section>
-        </div>
-        <div id="query-status" class="query-status" role="status"></div>
-
-        <section id="architecture" class="architecture">
-          <div class="section-heading"><div class="eyebrow">EXECUTION MODEL</div><h2>Stored once. Queried across turns.</h2><p>Score computation, predicate execution, and generation have explicit interfaces.</p></div>
-          <div class="architecture-flow">
-            <div><span class="flow-label">MATERIALIZE</span><h3>Scores & metadata</h3><p>Event scores, state trajectories, and observation masks share an epoch axis.</p></div>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <div><span class="flow-label">EXECUTE</span><h3>Exact candidate access</h3><p>Disjoint postings and complete candidate pools serve the current query scope.</p></div>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <div><span class="flow-label">HAND OFF</span><h3>Target-scoped context</h3><p>A bounded packet supplies candidate IDs and fields for citation validation.</p></div>
+      <div class="hero-visual">
+        <div class="gradient-bg"></div>
+        <div class="arch-box">
+          <div class="stage">
+            <div class="stage-icon">📊</div>
+            <div class="stage-label">Score<br>Computation</div>
           </div>
-        </section>
+          <div class="arrow">→</div>
+          <div class="stage">
+            <div class="stage-icon">🔍</div>
+            <div class="stage-label">Query<br>Execution</div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="stage">
+            <div class="stage-icon">🎯</div>
+            <div class="stage-label">Result<br>Citation</div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-        <section id="quickstart" class="quickstart">
-          <div><div class="eyebrow">RUN LOCALLY</div><h2>Start with the core.</h2><p>Install the package and open the explorer.<br>Connect your own materialized arrays through the Python API.</p><a href="#explorer">Back to explorer ↑</a></div>
-          <div class="terminal"><div><span></span><span></span><span></span><small>Terminal</small></div><pre>python -m pip install -e .
+    <!-- Stats Section -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-number">1,464</div>
+        <div class="stat-label">Polysomnography Records</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">512</div>
+        <div class="stat-label">Request Batches</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">22.3×</div>
+        <div class="stat-label">Speedup</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">159/410</div>
+        <div class="stat-label">MESA Final Citation Hits</div>
+      </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon">⚙️</div>
+        <h3>Exact Index Reuse</h3>
+        <p>Disjoint postings and complete candidate pools enable efficient cross-turn reuse without recomputation.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>Target-Scoped Citations</h3>
+        <p>Bounded evidence packets with citation validation ensure agent outputs remain within evidence scope.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📈</div>
+        <h3>Cost-Based Routing</h3>
+        <p>Automatic executor selection based on measured costs minimizes latency across query horizons.</p>
+      </div>
+    </div>
+
+    <!-- Code Section -->
+    <div class="code-section" id="quickstart">
+      <h2>Quick Start</h2>
+      <pre><code>python -m pip install -e .
 python examples/quickstart.py
 python -m somnomemory
 
-<span># Open http://127.0.0.1:8765</span></pre></div>
-        </section>
-        <footer><span>SomnoMemory</span><span>Typed queries · Exact reuse · Scoped citations</span></footer>
-      </main>
+# Open http://127.0.0.1:8765</code></pre>
     </div>
+
+    <footer>
+      <p>SomnoMemory</p>
+    </footer>
   </div>
 </body>
 </html>

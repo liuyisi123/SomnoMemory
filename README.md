@@ -6,9 +6,14 @@
 
 An execution layer for persistent event scores, changing query predicates, and target-scoped citations.
 
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3b82f6?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch 2.0+](https://img.shields.io/badge/PyTorch-2.0%2B-ef4444?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-60a5fa?style=flat-square)](LICENSE)
+![Research Code](https://img.shields.io/badge/Status-Research%20Code-8b5cf6?style=flat-square)
+
 [Quickstart](#quickstart) · [Interactive explorer](#interactive-explorer) · [Python API](#python-api) · [Implementation](#implementation)
 
-![SomnoMemory query explorer](docs/assets/preview.png)
+![SomnoMemory recording preparation, typed query execution, and target-scoped evidence](docs/assets/fig1.png)
 
 </div>
 
